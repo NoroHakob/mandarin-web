@@ -1,0 +1,25 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useLayoutEffect } from "react";
+import { useAuth } from "@/lib/auth";
+import { TABS, isTabActive } from "./navTabs";
+
+/**
+ * Marks <html data-desktop-shell> while a signed-in user is on a (tabs) route, so globals.css can
+ * widen .app-column at lg+. Derived from the pathname (not from the (tabs) layout mounting), because
+ * hidden routes stay mounted and mount/cleanup order between layout instances isn't reliable.
+ * Signed-out users (intro/auth gate) always keep the 430px column.
+ */
+export default function DesktopShellFlag() {
+  const pathname = usePathname();
+  const { session, loading } = useAuth();
+  const isShell = !loading && !!session && TABS.some((t) => isTabActive(pathname, t.href));
+
+  useLayoutEffect(() => {
+    if (isShell) document.documentElement.dataset.desktopShell = "true";
+    else delete document.documentElement.dataset.desktopShell;
+  }, [isShell]);
+
+  return null;
+}

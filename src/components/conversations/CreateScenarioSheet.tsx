@@ -188,133 +188,142 @@ export default function CreateScenarioSheet({
   const inputClass =
     "min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-subdued disabled:cursor-not-allowed";
 
+  // Mobile: full-screen sheet (the panel fills the wrapper). lg+: centered modal over a backdrop.
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={ids.title}
-      aria-describedby={ids.hint}
-      aria-busy={isGenerating}
-      className="fixed inset-0 z-40 flex flex-col bg-white motion-safe:animate-sheet-up"
-    >
-      <header className="flex shrink-0 items-center justify-between px-4 py-3">
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={isGenerating}
-          aria-label="Back"
-          className="-ml-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-text hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <IoChevronBack size={24} aria-hidden />
-        </button>
-        <h2 id={ids.title} className="text-base font-semibold text-text">
-          Create
-        </h2>
-        <span className="w-10" aria-hidden />
-      </header>
-
-      <form
-        className="flex min-h-0 flex-1 flex-col"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void handleGenerate();
-        }}
+    <div className="fixed inset-0 z-40 lg:flex lg:items-center lg:justify-center lg:p-6">
+      {/* Same rule as Escape/Back: no dismissing while generating. */}
+      <div
+        aria-hidden
+        onClick={isGenerating ? undefined : onClose}
+        className="absolute inset-0 hidden bg-black/45 lg:block motion-safe:animate-fade-in"
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={ids.title}
+        aria-describedby={ids.hint}
+        aria-busy={isGenerating}
+        className="absolute inset-0 flex flex-col bg-white motion-safe:animate-sheet-up lg:relative lg:max-h-[85vh] lg:w-full lg:max-w-[560px] lg:overflow-hidden lg:rounded-3xl lg:motion-safe:animate-fade-in"
       >
-        <div className="min-h-0 flex-1 overflow-y-auto p-6">
-          <p id={ids.hint} className="mb-5 text-base text-subdued">
-            Fill out each role and describe in detail the scene and the conversation you want to
-            have.
-          </p>
-
-          <div className="flex flex-col gap-2">
-            <Field
-              id={ids.myRole}
-              icon={IoPersonOutline}
-              label="My role (optional)"
-              length={myRole.length}
-              maxLength={ROLE_MAX_LENGTH}
-              disabled={isGenerating}
-            >
-              <input
-                ref={firstInputRef}
-                id={ids.myRole}
-                type="text"
-                placeholder="My role"
-                value={myRole}
-                maxLength={ROLE_MAX_LENGTH}
-                onChange={(e) => setMyRole(e.target.value)}
-                aria-describedby={`${ids.myRole}-count`}
-                autoComplete="off"
-                disabled={isGenerating}
-                className={inputClass}
-              />
-            </Field>
-
-            <Field
-              id={ids.aiRole}
-              icon={IoHappyOutline}
-              label="AI's role (optional)"
-              length={aiRole.length}
-              maxLength={ROLE_MAX_LENGTH}
-              disabled={isGenerating}
-            >
-              <input
-                id={ids.aiRole}
-                type="text"
-                placeholder="AI's role"
-                value={aiRole}
-                maxLength={ROLE_MAX_LENGTH}
-                onChange={(e) => setAiRole(e.target.value)}
-                aria-describedby={`${ids.aiRole}-count`}
-                autoComplete="off"
-                disabled={isGenerating}
-                className={inputClass}
-              />
-            </Field>
-
-            <Field
-              id={ids.scene}
-              icon={IoImageOutline}
-              label="Scene and chat topic"
-              length={scene.length}
-              maxLength={SCENE_MAX_LENGTH}
-              multiline
-              disabled={isGenerating}
-            >
-              <textarea
-                id={ids.scene}
-                placeholder="Set the scene and the chat topic here"
-                value={scene}
-                maxLength={SCENE_MAX_LENGTH}
-                onChange={(e) => setScene(e.target.value)}
-                aria-describedby={`${ids.scene}-count`}
-                required
-                disabled={isGenerating}
-                className={`${inputClass} h-full resize-none`}
-              />
-            </Field>
-          </div>
-        </div>
-
-        <footer className="shrink-0 border-t border-border p-5">
+        <header className="flex shrink-0 items-center justify-between px-4 py-3">
           <button
-            type="submit"
-            disabled={!canGenerate}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent p-4 text-lg font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+            type="button"
+            onClick={onClose}
+            disabled={isGenerating}
+            aria-label="Back"
+            className="-ml-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-text hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isGenerating && (
-              <span
-                className="h-5 w-5 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin"
-                aria-hidden
-              />
-            )}
-            {isGenerating ? "Generating…" : "Generate"}
+            <IoChevronBack size={24} aria-hidden />
           </button>
-          <p className="sr-only" role="status" aria-live="polite">
-            {isGenerating ? "Generating your scenario…" : ""}
-          </p>
-        </footer>
-      </form>
+          <h2 id={ids.title} className="text-base font-semibold text-text">
+            Create
+          </h2>
+          <span className="w-10" aria-hidden />
+        </header>
+
+        <form
+          className="flex min-h-0 flex-1 flex-col"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleGenerate();
+          }}
+        >
+          <div className="min-h-0 flex-1 overflow-y-auto p-6">
+            <p id={ids.hint} className="mb-5 text-base text-subdued">
+              Fill out each role and describe in detail the scene and the conversation you want to
+              have.
+            </p>
+
+            <div className="flex flex-col gap-2">
+              <Field
+                id={ids.myRole}
+                icon={IoPersonOutline}
+                label="My role (optional)"
+                length={myRole.length}
+                maxLength={ROLE_MAX_LENGTH}
+                disabled={isGenerating}
+              >
+                <input
+                  ref={firstInputRef}
+                  id={ids.myRole}
+                  type="text"
+                  placeholder="My role"
+                  value={myRole}
+                  maxLength={ROLE_MAX_LENGTH}
+                  onChange={(e) => setMyRole(e.target.value)}
+                  aria-describedby={`${ids.myRole}-count`}
+                  autoComplete="off"
+                  disabled={isGenerating}
+                  className={inputClass}
+                />
+              </Field>
+
+              <Field
+                id={ids.aiRole}
+                icon={IoHappyOutline}
+                label="AI's role (optional)"
+                length={aiRole.length}
+                maxLength={ROLE_MAX_LENGTH}
+                disabled={isGenerating}
+              >
+                <input
+                  id={ids.aiRole}
+                  type="text"
+                  placeholder="AI's role"
+                  value={aiRole}
+                  maxLength={ROLE_MAX_LENGTH}
+                  onChange={(e) => setAiRole(e.target.value)}
+                  aria-describedby={`${ids.aiRole}-count`}
+                  autoComplete="off"
+                  disabled={isGenerating}
+                  className={inputClass}
+                />
+              </Field>
+
+              <Field
+                id={ids.scene}
+                icon={IoImageOutline}
+                label="Scene and chat topic"
+                length={scene.length}
+                maxLength={SCENE_MAX_LENGTH}
+                multiline
+                disabled={isGenerating}
+              >
+                <textarea
+                  id={ids.scene}
+                  placeholder="Set the scene and the chat topic here"
+                  value={scene}
+                  maxLength={SCENE_MAX_LENGTH}
+                  onChange={(e) => setScene(e.target.value)}
+                  aria-describedby={`${ids.scene}-count`}
+                  required
+                  disabled={isGenerating}
+                  className={`${inputClass} h-full resize-none`}
+                />
+              </Field>
+            </div>
+          </div>
+
+          <footer className="shrink-0 border-t border-border p-5">
+            <button
+              type="submit"
+              disabled={!canGenerate}
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent p-4 text-lg font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isGenerating && (
+                <span
+                  className="h-5 w-5 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin"
+                  aria-hidden
+                />
+              )}
+              {isGenerating ? "Generating…" : "Generate"}
+            </button>
+            <p className="sr-only" role="status" aria-live="polite">
+              {isGenerating ? "Generating your scenario…" : ""}
+            </p>
+          </footer>
+        </form>
+      </div>
     </div>
   );
 }

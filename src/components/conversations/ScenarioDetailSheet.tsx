@@ -155,118 +155,126 @@ export default function ScenarioDetailSheet({
     setIsPhrasebookOpen(true);
   };
 
+  // Mobile: full-screen sheet (the panel fills the wrapper). lg+: centered modal over a backdrop.
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      className="fixed inset-0 z-40 flex flex-col bg-white motion-safe:animate-sheet-up"
-    >
-      <header className="flex shrink-0 items-center justify-between px-4 py-3">
-        <button
-          ref={backButtonRef}
-          type="button"
-          onClick={handleBack}
-          aria-label={isPhrasebookOpen ? "Back to scenario" : "Close"}
-          className="-ml-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-text hover:bg-black/5"
-        >
-          <IoChevronBack size={24} aria-hidden />
-        </button>
-        <span className="text-base font-semibold text-text">
-          {isPhrasebookOpen ? "Phrasebook" : ""}
-        </span>
-        <span className="w-10" aria-hidden />
-      </header>
+    <div className="fixed inset-0 z-40 lg:flex lg:items-center lg:justify-center lg:p-6">
+      <div
+        aria-hidden
+        onClick={onClose}
+        className="absolute inset-0 hidden bg-black/45 lg:block motion-safe:animate-fade-in"
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="absolute inset-0 flex flex-col bg-white motion-safe:animate-sheet-up lg:relative lg:max-h-[85vh] lg:w-full lg:max-w-[560px] lg:overflow-hidden lg:rounded-3xl lg:motion-safe:animate-fade-in"
+      >
+        <header className="flex shrink-0 items-center justify-between px-4 py-3">
+          <button
+            ref={backButtonRef}
+            type="button"
+            onClick={handleBack}
+            aria-label={isPhrasebookOpen ? "Back to scenario" : "Close"}
+            className="-ml-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-text hover:bg-black/5"
+          >
+            <IoChevronBack size={24} aria-hidden />
+          </button>
+          <span className="text-base font-semibold text-text">
+            {isPhrasebookOpen ? "Phrasebook" : ""}
+          </span>
+          <span className="w-10" aria-hidden />
+        </header>
 
-      {isPhrasebookOpen ? (
-        <div key="phrasebook" className="min-h-0 flex-1 overflow-y-auto p-6">
-          <h2 id={titleId} className="sr-only">
-            {scenario.title} phrasebook
-          </h2>
-          <ul className="flex flex-col gap-3">
-            {phrasebook.map((entry, idx) => (
-              <PhrasebookRow
-                key={`${entry.hanzi}-${idx}`}
-                entry={entry}
-                playing={playingIndex === idx}
-                onToggle={() => togglePlay(idx)}
-              />
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <>
-          <div key="scenario" className="min-h-0 flex-1 overflow-y-auto p-6">
-            <div className="mb-6 flex justify-center">
-              <Ionicon name={scenario.icon} size={64} className="text-accent" />
-            </div>
-            <h2
-              id={titleId}
-              className="mb-3 text-center text-[32px] leading-tight font-bold text-text"
-            >
-              {scenario.title}
+        {isPhrasebookOpen ? (
+          <div key="phrasebook" className="min-h-0 flex-1 overflow-y-auto p-6">
+            <h2 id={titleId} className="sr-only">
+              {scenario.title} phrasebook
             </h2>
-            <div className="mb-8 flex justify-center">
-              <DifficultyBadge difficulty={scenario.difficulty} className="text-xs" />
-            </div>
-
-            <Section title="Scenario">
-              <p className="text-subdued">{scenario.description}</p>
-            </Section>
-
-            <div className="mb-6 rounded-xl bg-[#FFFBEB] p-4">
-              <h3 className="mb-2 font-semibold text-text">Free Talk Guidelines</h3>
-              <ul>
-                {GUIDELINES.map(({ icon: Icon, text }) => (
-                  <li key={text} className="mt-2 flex items-center gap-2">
-                    <Icon size={16} color="#F59E0B" className="shrink-0" aria-hidden />
-                    <span className="flex-1 text-[13px] text-[#92400E]">{text}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <Section title="Goal">
-              <p className="rounded-xl border border-border p-4 font-semibold text-text">
-                {scenario.goal}
-              </p>
-            </Section>
-
-            <Section title="Tasks">
-              <ul className="flex flex-col gap-2">
-                {scenario.tasks.map((task, index) => (
-                  <li
-                    key={index}
-                    className="flex items-center gap-3 rounded-xl border border-border p-4 text-text"
-                  >
-                    <IoCheckmarkCircleOutline size={20} className="shrink-0 text-subdued" aria-hidden />
-                    <span>{task}</span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-
-            <button
-              type="button"
-              onClick={openPhrasebook}
-              className="mb-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-text/[0.06] p-4 font-semibold text-accent hover:bg-text/[0.1]"
-            >
-              <IoBookOutline size={20} aria-hidden />
-              View Phrasebook
-            </button>
+            <ul className="flex flex-col gap-3">
+              {phrasebook.map((entry, idx) => (
+                <PhrasebookRow
+                  key={`${entry.hanzi}-${idx}`}
+                  entry={entry}
+                  playing={playingIndex === idx}
+                  onToggle={() => togglePlay(idx)}
+                />
+              ))}
+            </ul>
           </div>
+        ) : (
+          <>
+            <div key="scenario" className="min-h-0 flex-1 overflow-y-auto p-6">
+              <div className="mb-6 flex justify-center">
+                <Ionicon name={scenario.icon} size={64} className="text-accent" />
+              </div>
+              <h2
+                id={titleId}
+                className="mb-3 text-center text-[32px] leading-tight font-bold text-text"
+              >
+                {scenario.title}
+              </h2>
+              <div className="mb-8 flex justify-center">
+                <DifficultyBadge difficulty={scenario.difficulty} className="text-xs" />
+              </div>
 
-          <footer className="shrink-0 border-t border-border p-5">
-            <button
-              type="button"
-              onClick={onStart}
-              className="w-full cursor-pointer rounded-xl bg-accent p-4 text-lg font-bold text-white transition-transform active:scale-[0.99]"
-            >
-              Start conversation
-            </button>
-          </footer>
-        </>
-      )}
+              <Section title="Scenario">
+                <p className="text-subdued">{scenario.description}</p>
+              </Section>
+
+              <div className="mb-6 rounded-xl bg-[#FFFBEB] p-4">
+                <h3 className="mb-2 font-semibold text-text">Free Talk Guidelines</h3>
+                <ul>
+                  {GUIDELINES.map(({ icon: Icon, text }) => (
+                    <li key={text} className="mt-2 flex items-center gap-2">
+                      <Icon size={16} color="#F59E0B" className="shrink-0" aria-hidden />
+                      <span className="flex-1 text-[13px] text-[#92400E]">{text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <Section title="Goal">
+                <p className="rounded-xl border border-border p-4 font-semibold text-text">
+                  {scenario.goal}
+                </p>
+              </Section>
+
+              <Section title="Tasks">
+                <ul className="flex flex-col gap-2">
+                  {scenario.tasks.map((task, index) => (
+                    <li
+                      key={index}
+                      className="flex items-center gap-3 rounded-xl border border-border p-4 text-text"
+                    >
+                      <IoCheckmarkCircleOutline size={20} className="shrink-0 text-subdued" aria-hidden />
+                      <span>{task}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+
+              <button
+                type="button"
+                onClick={openPhrasebook}
+                className="mb-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-text/[0.06] p-4 font-semibold text-accent hover:bg-text/[0.1]"
+              >
+                <IoBookOutline size={20} aria-hidden />
+                View Phrasebook
+              </button>
+            </div>
+
+            <footer className="shrink-0 border-t border-border p-5">
+              <button
+                type="button"
+                onClick={onStart}
+                className="w-full cursor-pointer rounded-xl bg-accent p-4 text-lg font-bold text-white transition-transform active:scale-[0.99]"
+              >
+                Start conversation
+              </button>
+            </footer>
+          </>
+        )}
+      </div>
     </div>
   );
 }

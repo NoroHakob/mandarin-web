@@ -78,7 +78,7 @@ function ScenarioGrid({
   onSelect: (scenario: ConversationScenario) => void;
 }) {
   return (
-    <ul className="grid grid-cols-2 gap-4">
+    <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
       {scenarios.map((scenario) => (
         <ScenarioCard
           key={scenario.id}
@@ -135,69 +135,74 @@ export default function ConversationsPage() {
   };
 
   return (
-    <div className="flex h-full flex-col">
-      <header className="shrink-0 border-b border-border px-4 py-3">
+    <div className="flex h-full flex-col lg:bg-page">
+      <header className="shrink-0 border-b border-border px-4 py-3 lg:hidden">
         <h1 className="text-[22px] font-bold text-text">Conversations</h1>
       </header>
 
-      <main className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-12">
-        {!isPremium && (
+      <main className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-12 lg:p-0">
+        <div className="lg:mx-auto lg:max-w-[1120px] lg:px-10 lg:py-8">
+          {/* Desktop title; the mobile header (with its own h1) is hidden at lg. */}
+          <h1 className="mb-6 hidden text-[32px] font-bold text-text lg:block">Conversations</h1>
+
+          {!isPremium && (
+            <button
+              type="button"
+              onClick={openPaywall}
+              className="mb-5 flex w-full cursor-pointer flex-col items-center rounded-2xl bg-accent p-5 text-center text-white shadow-[0_4px_8px_rgba(255,73,0,0.2)] transition-transform active:scale-[0.99]"
+            >
+              <IoChatbox size={24} className="mb-2" aria-hidden />
+              <span className="mb-1 text-lg font-bold">Get full access to Convo</span>
+              <span className="mb-4 text-sm text-white/80">
+                Unlock Convo Premium to get access to custom scenarios and more
+              </span>
+              <span className="rounded-3xl bg-white px-6 py-2.5 font-bold text-accent">
+                Start free trial
+              </span>
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={openPaywall}
-            className="mb-5 flex w-full cursor-pointer flex-col items-center rounded-2xl bg-accent p-5 text-center text-white shadow-[0_4px_8px_rgba(255,73,0,0.2)] transition-transform active:scale-[0.99]"
+            onClick={handleCreateCustom}
+            aria-label={`Create scenario${isPremium ? "" : ", premium required"}`}
+            className="mb-6 flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-border p-5 text-left transition-transform hover:bg-black/[0.02] active:scale-[0.99] lg:bg-white"
           >
-            <IoChatbox size={24} className="mb-2" aria-hidden />
-            <span className="mb-1 text-lg font-bold">Get full access to Convo</span>
-            <span className="mb-4 text-sm text-white/80">
-              Unlock Convo Premium to get access to custom scenarios and more
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg font-semibold text-text">Free Talk</span>
+              <span className="mt-1 block text-base text-subdued">
+                Describe a scenario of your choice to create your custom roleplay experience.
+              </span>
             </span>
-            <span className="rounded-3xl bg-white px-6 py-2.5 font-bold text-accent">
-              Start free trial
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#F3E8FF]">
+              <IoColorWand size={32} color="#A855F7" aria-hidden />
             </span>
           </button>
-        )}
 
-        <button
-          type="button"
-          onClick={handleCreateCustom}
-          aria-label={`Create scenario${isPremium ? "" : ", premium required"}`}
-          className="mb-6 flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-border p-5 text-left transition-transform hover:bg-black/[0.02] active:scale-[0.99]"
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block text-lg font-semibold text-text">Free Talk</span>
-            <span className="mt-1 block text-base text-subdued">
-              Describe a scenario of your choice to create your custom roleplay experience.
-            </span>
-          </span>
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#F3E8FF]">
-            <IoColorWand size={32} color="#A855F7" aria-hidden />
-          </span>
-        </button>
+          {customScenarios.length > 0 && (
+            <section className="mb-8" aria-labelledby="my-scenarios-heading">
+              <h2 id="my-scenarios-heading" className="mb-3 text-sm font-bold text-[#8e8e93] uppercase">
+                My scenarios
+              </h2>
+              <ScenarioGrid
+                scenarios={customScenarios}
+                isLocked={isLocked}
+                onSelect={handleScenarioSelect}
+              />
+            </section>
+          )}
 
-        {customScenarios.length > 0 && (
-          <section className="mb-8" aria-labelledby="my-scenarios-heading">
-            <h2 id="my-scenarios-heading" className="mb-3 text-sm font-bold text-[#8e8e93] uppercase">
-              My scenarios
+          <section aria-labelledby="scenarios-heading">
+            <h2 id="scenarios-heading" className="mb-3 text-sm font-bold text-[#8e8e93] uppercase">
+              Scenarios
             </h2>
             <ScenarioGrid
-              scenarios={customScenarios}
+              scenarios={COURSE_DATA.scenarios}
               isLocked={isLocked}
               onSelect={handleScenarioSelect}
             />
           </section>
-        )}
-
-        <section aria-labelledby="scenarios-heading">
-          <h2 id="scenarios-heading" className="mb-3 text-sm font-bold text-[#8e8e93] uppercase">
-            Scenarios
-          </h2>
-          <ScenarioGrid
-            scenarios={COURSE_DATA.scenarios}
-            isLocked={isLocked}
-            onSelect={handleScenarioSelect}
-          />
-        </section>
+        </div>
       </main>
 
       {isCreatingCustom && (
