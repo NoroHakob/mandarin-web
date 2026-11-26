@@ -114,7 +114,7 @@ body {
   overflow: hidden;
 }
 
-/* The single centered app column — same on every screen size. */
+/* The single centered app column (430px phone width). At lg+ only the (tabs) desktop shell goes full width. */
 .app-column {
   position: relative;
   max-width: 430px;
@@ -125,6 +125,12 @@ body {
   overflow: hidden;
   /* Creates a containing block so position:fixed children stay inside the column. */
   transform: translateZ(0);
+}
+
+@media (min-width: 1024px) {
+  .app-column:has([data-desktop-shell]) {
+    max-width: none;
+  }
 }
 
 /* Hide scrollbars inside the app (scrolling still works). */

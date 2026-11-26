@@ -2,28 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { IconType } from "react-icons";
-import { IoChatbubbles, IoPerson, IoSchool } from "react-icons/io5";
+import { ACTIVE_COLOR, INACTIVE_COLOR, TABS, isTabActive } from "./navTabs";
 
-const TABS: { href: string; label: string; icon: IconType }[] = [
-  { href: "/lessons", label: "Lessons", icon: IoSchool },
-  { href: "/conversations", label: "Conversations", icon: IoChatbubbles },
-  { href: "/profile", label: "Profile", icon: IoPerson },
-];
+export { ACTIVE_COLOR, INACTIVE_COLOR, TABS } from "./navTabs";
 
-const ACTIVE_COLOR = "#0a7ea4";
-const INACTIVE_COLOR = "#687076";
-
-export default function TabBar() {
+export default function TabBar({ className = "" }: { className?: string }) {
   const pathname = usePathname();
 
   return (
     <nav
       aria-label="Main"
-      className="flex shrink-0 border-t border-border bg-white pb-[env(safe-area-inset-bottom)]"
+      className={`flex shrink-0 border-t border-border bg-white pb-[env(safe-area-inset-bottom)] ${className}`}
     >
       {TABS.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+        const active = isTabActive(pathname, href);
         const color = active ? ACTIVE_COLOR : INACTIVE_COLOR;
         return (
           <Link
