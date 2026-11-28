@@ -153,16 +153,16 @@ export default function IntroScreen() {
       <div className="absolute inset-0 bg-black/40" />
 
       {/* Hero text */}
-      <div className="absolute inset-x-[30px] top-[15%]">
+      <div className="absolute inset-x-[30px] top-[15%] lg:right-auto lg:left-[8%] lg:top-1/2 lg:max-w-[min(620px,calc(84%-468px))] lg:-translate-y-1/2">
         <h1
-          className={`text-[44px] leading-[1.1] font-extrabold text-[#fff4cc] transition-all duration-[1200ms] ease-out ${
+          className={`text-[44px] leading-[1.1] font-extrabold lg:text-[72px] text-[#fff4cc] transition-all duration-[1200ms] ease-out ${
             mainVisible ? "translate-y-0 opacity-100" : "translate-y-[30px] opacity-0"
           }`}
         >
           Learn Mandarin the right way
         </h1>
         <p
-          className={`font-garamond text-[54px] font-medium italic tracking-[0.5px] text-accent transition-all ease-out ${
+          className={`font-garamond text-[54px] font-medium lg:text-[84px] italic tracking-[0.5px] text-accent transition-all ease-out ${
             scriptVisible
               ? "translate-y-0 opacity-100 duration-[600ms]"
               : "translate-y-[20px] opacity-0 duration-500"
@@ -173,9 +173,9 @@ export default function IntroScreen() {
         </p>
       </div>
 
-      {/* Bottom sheet */}
+      {/* Bottom sheet (mobile) / right-side glass panel (lg+, always fully shown) */}
       <div
-        className="absolute inset-x-0 bottom-0 flex touch-none flex-col rounded-t-3xl border-x-[1.5px] border-t-[1.5px] border-white/15 bg-black/60 backdrop-blur-xl select-none"
+        className="absolute inset-x-0 bottom-0 flex touch-none flex-col rounded-t-3xl border-x-[1.5px] border-t-[1.5px] border-white/15 bg-black/60 backdrop-blur-xl select-none lg:inset-auto lg:top-0 lg:right-[8%] lg:bottom-0 lg:my-auto lg:h-fit! lg:w-[420px] lg:transform-none! lg:rounded-3xl lg:border-[1.5px] lg:pt-3 lg:pb-8!"
         style={{
           height: MENU_HEIGHT + 100,
           paddingBottom: "calc(env(safe-area-inset-bottom) + 30px)",
@@ -192,7 +192,7 @@ export default function IntroScreen() {
           data-handle
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={isMenuOpen}
-          className="flex w-full cursor-pointer justify-center py-3"
+          className="flex w-full cursor-pointer justify-center py-3 lg:hidden"
           onClick={() => setIsMenuOpen((o) => !o)}
         >
           <span className="h-1 w-10 rounded-sm bg-white/50" />
