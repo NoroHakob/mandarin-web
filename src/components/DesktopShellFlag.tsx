@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { TABS, isTabActive } from "./navTabs";
 
 /** Non-tab routes that also get the full-width column at lg+ (they have their own desktop layout). */
-const WIDE_ROUTES = ["/conversation"];
+const WIDE_ROUTES = ["/conversation", "/practise"];
 
 /**
  * Marks <html data-desktop-shell> while a signed-in user is on a (tabs) route, so globals.css can
