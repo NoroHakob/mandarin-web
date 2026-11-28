@@ -137,11 +137,7 @@ body {
   transform: translateZ(0);
 }
 
-@media (min-width: 1024px) {
-  .app-column:has([data-desktop-shell]) {
-    max-width: none;
-  }
-}
+@media (min-width: 1024px) { html[data-desktop-shell] .app-column { max-width: none; } }
 
 /* Hide scrollbars inside the app (scrolling still works). */
 .app-column,

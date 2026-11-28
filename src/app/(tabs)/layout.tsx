@@ -8,7 +8,7 @@ import TabBar from "@/components/TabBar";
  */
 export default function TabsLayout({ children }: { children: ReactNode }) {
   return (
-    <div data-desktop-shell className="absolute inset-0 flex bg-white">
+    <div className="absolute inset-0 flex bg-white">
       <Sidebar className="hidden lg:flex" />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="relative min-h-0 flex-1">{children}</div>
