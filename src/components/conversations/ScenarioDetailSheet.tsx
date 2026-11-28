@@ -7,14 +7,14 @@ import {
   IoCheckmarkCircleOutline,
   IoChevronBack,
   IoLockClosedOutline,
-  IoVolumeHighOutline,
   IoWarningOutline,
 } from "react-icons/io5";
 import { toast } from "sonner";
 import Ionicon from "@/components/Ionicon";
-import type { ConversationScenario, PhrasebookEntry } from "@/lib/course";
+import type { ConversationScenario } from "@/lib/course";
 import { speak, stopSpeech, type SpeakHandle } from "@/lib/speech";
 import DifficultyBadge from "./DifficultyBadge";
+import PhrasebookRow from "./PhrasebookRow";
 
 const GUIDELINES = [
   { icon: IoWarningOutline, text: "No inappropriate conversations" },
@@ -28,39 +28,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <h3 className="mb-2 text-lg font-semibold text-text">{title}</h3>
       {children}
     </section>
-  );
-}
-
-function PhrasebookRow({
-  entry,
-  playing,
-  onToggle,
-}: {
-  entry: PhrasebookEntry;
-  playing: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <li className="flex items-start gap-3 rounded-xl border border-border p-4">
-      <div className="min-w-0 flex-1">
-        <p lang="zh-CN" className="mb-1 text-xl font-semibold text-text">
-          {entry.hanzi}
-        </p>
-        <p className="text-subdued">{entry.pinyin}</p>
-        <p className="text-subdued">{entry.english}</p>
-      </div>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-label={playing ? `Stop playing ${entry.hanzi}` : `Play ${entry.hanzi}`}
-        aria-pressed={playing}
-        className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors ${
-          playing ? "bg-accent text-white" : "bg-accent/10 text-accent hover:bg-accent/20"
-        }`}
-      >
-        <IoVolumeHighOutline size={20} aria-hidden />
-      </button>
-    </li>
   );
 }
 

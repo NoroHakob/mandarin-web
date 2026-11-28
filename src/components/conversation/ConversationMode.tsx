@@ -1,8 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import {
   IoArrowUp,
+  IoCheckmarkCircleOutline,
   IoClose,
   IoEyeOffOutline,
   IoEyeOutline,
@@ -19,8 +28,9 @@ import type { ConversationScenario } from "@/lib/course";
 import { isCustomScenarioId } from "@/lib/customScenarios";
 import { RecorderError, startRecording, type ActiveRecording } from "@/lib/recorder";
 import { recordConversationTurn } from "@/lib/speakingListeningStats";
-import { speak, stopSpeech } from "@/lib/speech";
+import { speak, stopSpeech, type SpeakHandle } from "@/lib/speech";
 import { supabase } from "@/lib/supabase";
+import PhrasebookRow from "@/components/conversations/PhrasebookRow";
 import ConversationCompleteModal from "./ConversationCompleteModal";
 
 // Ported from reference/components/conversation/ConversationMode.tsx: text and voice turns,
@@ -255,6 +265,88 @@ function AssistantBubble({
         )}
       </div>
     </div>
+  );
+}
+
+function AsideCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="rounded-3xl bg-white p-5">
+      <h2 className="mb-2 text-base font-semibold text-text">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** lg+ only: scenario, goal, tasks and phrasebook next to the chat. */
+function ScenarioAside({ scenario }: { scenario: ConversationScenario }) {
+  const [playingIndex, setPlayingIndex] = useState<number | null>(null);
+  const speechRef = useRef<SpeakHandle | null>(null);
+  const phrasebook = scenario.phrasebook ?? [];
+
+  useEffect(() => {
+    return () => {
+      speechRef.current?.cancel();
+      speechRef.current = null;
+    };
+  }, []);
+
+  const togglePlay = (index: number) => {
+    if (playingIndex === index) {
+      speechRef.current?.cancel();
+      speechRef.current = null;
+      setPlayingIndex(null);
+      return;
+    }
+    const clear = () => {
+      setPlayingIndex((current) => (current === index ? null : current));
+    };
+    setPlayingIndex(index);
+    speechRef.current = speak(phrasebook[index].hanzi, {
+      onEnd: clear,
+      onStop: clear,
+      onError: () => {
+        clear();
+        toast.error("Couldn't play audio");
+      },
+    });
+  };
+
+  return (
+    <aside
+      aria-label="Scenario details"
+      className="hidden w-[360px] shrink-0 flex-col gap-4 overflow-y-auto border-l border-icon/20 bg-page p-6 lg:flex"
+    >
+      <AsideCard title="Scenario">
+        <p className="text-subdued">{scenario.description}</p>
+      </AsideCard>
+      <AsideCard title="Goal">
+        <p className="font-semibold text-text">{scenario.goal}</p>
+      </AsideCard>
+      <AsideCard title="Tasks">
+        <ul className="flex flex-col gap-3">
+          {scenario.tasks.map((task, index) => (
+            <li key={index} className="flex items-start gap-3 text-text">
+              <IoCheckmarkCircleOutline size={20} className="mt-0.5 shrink-0 text-subdued" aria-hidden />
+              <span>{task}</span>
+            </li>
+          ))}
+        </ul>
+      </AsideCard>
+      {phrasebook.length > 0 && (
+        <AsideCard title="Phrasebook">
+          <ul className="flex flex-col gap-3">
+            {phrasebook.map((entry, idx) => (
+              <PhrasebookRow
+                key={`${entry.hanzi}-${idx}`}
+                entry={entry}
+                playing={playingIndex === idx}
+                onToggle={() => togglePlay(idx)}
+              />
+            ))}
+          </ul>
+        </AsideCard>
+      )}
+    </aside>
   );
 }
 
@@ -521,149 +613,156 @@ export default function ConversationMode({
   return (
     <div className="absolute inset-0 flex flex-col bg-white">
       {/* `inert` keeps focus and clicks out of the chat while the completion modal is open. */}
-      <div className="flex min-h-0 flex-1 flex-col" inert={isComplete}>
-        <header className="flex shrink-0 items-center gap-2 border-b border-icon/20 px-2 py-1.5">
-          <button
-            type="button"
-            onClick={handleExit}
-            aria-label="Exit conversation"
-            className={`${iconButton} text-text hover:bg-black/5`}
-          >
-            <IoClose size={24} aria-hidden />
-          </button>
-          <div className="min-w-0 flex-1 text-center">
-            <h1 className="truncate text-base font-semibold text-text">{scenario.title}</h1>
-            <p className="truncate text-xs text-subdued">Goal: {scenario.goal}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowPinyin((v) => !v)}
-            aria-pressed={showPinyin}
-            aria-label="Show pinyin"
-            title={showPinyin ? "Hide pinyin" : "Show pinyin"}
-            className={`${iconButton} text-base font-bold text-accent hover:bg-black/5`}
-          >
-            <span lang="zh-CN" aria-hidden>
-              {showPinyin ? "拼" : "汉"}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsBlurred((v) => !v)}
-            aria-pressed={isBlurred}
-            aria-label="Hide partner's text"
-            title={isBlurred ? "Show text" : "Hide text (listening practice)"}
-            className={`${iconButton} text-text hover:bg-black/5`}
-          >
-            {isBlurred ? <IoEyeOffOutline size={24} aria-hidden /> : <IoEyeOutline size={24} aria-hidden />}
-          </button>
-        </header>
-
-        <div
-          ref={scrollRef}
-          role="log"
-          aria-label="Conversation"
-          aria-live="polite"
-          className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-4 pb-5"
-        >
-          {messages.map((message) => (
-            <MessageBubble
-              key={message.id}
-              message={message}
-              showPinyin={showPinyin}
-              isBlurred={isBlurred}
-              isSpeaking={speakingId === message.id}
-              onPlay={() => playMessage(message)}
-            />
-          ))}
-          {isLoading && <TypingIndicator />}
-        </div>
-
-        <footer className="shrink-0 border-t border-icon/20 bg-white px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-          <form
-            className="flex items-end gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSend();
-            }}
-          >
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row" inert={isComplete}>
+        <div className="flex min-h-0 flex-1 flex-col">
+          <header className="flex shrink-0 items-center gap-2 border-b border-icon/20 px-2 py-1.5">
             <button
               type="button"
-              onClick={() => void handleRecordToggle()}
-              disabled={!isRecording && isBusy}
-              aria-label={isRecording ? "Stop recording and send" : "Record a voice message"}
-              aria-pressed={isRecording}
-              className={`relative ${iconButton} text-white disabled:cursor-not-allowed disabled:opacity-40 ${
-                isRecording ? "bg-danger" : "bg-accent"
-              }`}
+              onClick={handleExit}
+              aria-label="Exit conversation"
+              className={`${iconButton} text-text hover:bg-black/5`}
             >
-              {isRecording && (
-                <span
-                  className="absolute inset-0 rounded-full bg-danger/60 motion-safe:animate-ping"
-                  aria-hidden
-                />
-              )}
-              {isRecording ? (
-                <IoStop size={20} className="relative" aria-hidden />
-              ) : (
-                <IoMic size={22} aria-hidden />
-              )}
+              <IoClose size={24} aria-hidden />
             </button>
-
-            <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-[22px] bg-text/[0.06] px-4 py-2.5">
-              <label htmlFor="chat-input" className="sr-only">
-                Message
-              </label>
-              <textarea
-                ref={textareaRef}
-                id="chat-input"
-                rows={1}
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                onKeyDown={handleKeyDown}
-                maxLength={MAX_INPUT_LENGTH}
-                placeholder={isRecording ? "Recording… tap stop to send" : "Type a message..."}
-                disabled={isRecording || isComplete}
-                enterKeyHint="send"
-                autoComplete="off"
-                // Pinyin isn't English: no red underlines or keyboard "corrections".
-                spellCheck={false}
-                autoCorrect="off"
-                autoCapitalize="off"
-                aria-describedby={inputText.length >= COUNTER_THRESHOLD ? "chat-input-count" : undefined}
-                // text-base = 16px: smaller inputs make iOS Safari zoom in on focus.
-                className="block max-h-[120px] w-full resize-none bg-transparent text-base leading-6 text-text outline-none placeholder:text-[#9ca3af] disabled:cursor-not-allowed"
-              />
+            <div className="min-w-0 flex-1 text-center">
+              <h1 className="truncate text-base font-semibold text-text">{scenario.title}</h1>
+              <p className="truncate text-xs text-subdued">Goal: {scenario.goal}</p>
             </div>
-
             <button
-              type="submit"
-              disabled={!canSend}
-              aria-label={isLoading ? "Sending" : "Send message"}
-              className={`${iconButton} bg-accent text-white disabled:cursor-not-allowed disabled:opacity-50`}
+              type="button"
+              onClick={() => setShowPinyin((v) => !v)}
+              aria-pressed={showPinyin}
+              aria-label="Show pinyin"
+              title={showPinyin ? "Hide pinyin" : "Show pinyin"}
+              className={`${iconButton} text-base font-bold text-accent hover:bg-black/5`}
             >
-              {isLoading ? (
-                <span
-                  className="h-5 w-5 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin"
-                  aria-hidden
-                />
-              ) : (
-                <IoArrowUp size={20} aria-hidden />
-              )}
+              <span lang="zh-CN" aria-hidden>
+                {showPinyin ? "拼" : "汉"}
+              </span>
             </button>
-          </form>
-          {inputText.length >= COUNTER_THRESHOLD && (
-            <p
-              id="chat-input-count"
-              className={`mt-1 pr-14 text-right text-xs ${inputText.length >= MAX_INPUT_LENGTH ? "text-danger" : "text-subdued"}`}
+            <button
+              type="button"
+              onClick={() => setIsBlurred((v) => !v)}
+              aria-pressed={isBlurred}
+              aria-label="Hide partner's text"
+              title={isBlurred ? "Show text" : "Hide text (listening practice)"}
+              className={`${iconButton} text-text hover:bg-black/5`}
             >
-              {inputText.length}/{MAX_INPUT_LENGTH}
+              {isBlurred ? <IoEyeOffOutline size={24} aria-hidden /> : <IoEyeOutline size={24} aria-hidden />}
+            </button>
+          </header>
+
+          <div
+            ref={scrollRef}
+            role="log"
+            aria-label="Conversation"
+            aria-live="polite"
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-4 pb-5 lg:px-8"
+          >
+            {/* `contents` below lg: the bubbles stay direct flex items of the log (unchanged mobile layout). */}
+            <div className="contents lg:mx-auto lg:flex lg:w-full lg:max-w-[760px] lg:flex-col">
+              {messages.map((message) => (
+                <MessageBubble
+                  key={message.id}
+                  message={message}
+                  showPinyin={showPinyin}
+                  isBlurred={isBlurred}
+                  isSpeaking={speakingId === message.id}
+                  onPlay={() => playMessage(message)}
+                />
+              ))}
+              {isLoading && <TypingIndicator />}
+            </div>
+          </div>
+
+          <footer className="shrink-0 border-t border-icon/20 bg-white px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <form
+              className="flex items-end gap-2 lg:mx-auto lg:max-w-[760px]"
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSend();
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => void handleRecordToggle()}
+                disabled={!isRecording && isBusy}
+                aria-label={isRecording ? "Stop recording and send" : "Record a voice message"}
+                aria-pressed={isRecording}
+                className={`relative ${iconButton} text-white disabled:cursor-not-allowed disabled:opacity-40 ${
+                  isRecording ? "bg-danger" : "bg-accent"
+                }`}
+              >
+                {isRecording && (
+                  <span
+                    className="absolute inset-0 rounded-full bg-danger/60 motion-safe:animate-ping"
+                    aria-hidden
+                  />
+                )}
+                {isRecording ? (
+                  <IoStop size={20} className="relative" aria-hidden />
+                ) : (
+                  <IoMic size={22} aria-hidden />
+                )}
+              </button>
+
+              <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-[22px] bg-text/[0.06] px-4 py-2.5">
+                <label htmlFor="chat-input" className="sr-only">
+                  Message
+                </label>
+                <textarea
+                  ref={textareaRef}
+                  id="chat-input"
+                  rows={1}
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  maxLength={MAX_INPUT_LENGTH}
+                  placeholder={isRecording ? "Recording… tap stop to send" : "Type a message..."}
+                  disabled={isRecording || isComplete}
+                  enterKeyHint="send"
+                  autoComplete="off"
+                  // Pinyin isn't English: no red underlines or keyboard "corrections".
+                  spellCheck={false}
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  aria-describedby={inputText.length >= COUNTER_THRESHOLD ? "chat-input-count" : undefined}
+                  // text-base = 16px: smaller inputs make iOS Safari zoom in on focus.
+                  className="block max-h-[120px] w-full resize-none bg-transparent text-base leading-6 text-text outline-none placeholder:text-[#9ca3af] disabled:cursor-not-allowed"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={!canSend}
+                aria-label={isLoading ? "Sending" : "Send message"}
+                className={`${iconButton} bg-accent text-white disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                {isLoading ? (
+                  <span
+                    className="h-5 w-5 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin"
+                    aria-hidden
+                  />
+                ) : (
+                  <IoArrowUp size={20} aria-hidden />
+                )}
+              </button>
+            </form>
+            {inputText.length >= COUNTER_THRESHOLD && (
+              <p
+                id="chat-input-count"
+                className={`mt-1 pr-14 text-right text-xs lg:mx-auto lg:max-w-[760px] ${inputText.length >= MAX_INPUT_LENGTH ? "text-danger" : "text-subdued"}`}
+              >
+                {inputText.length}/{MAX_INPUT_LENGTH}
+              </p>
+            )}
+            <p className="sr-only" role="status" aria-live="polite">
+              {isRecording ? "Recording" : ""}
             </p>
-          )}
-          <p className="sr-only" role="status" aria-live="polite">
-            {isRecording ? "Recording" : ""}
-          </p>
-        </footer>
+          </footer>
+        </div>
+
+        <ScenarioAside scenario={scenario} />
       </div>
 
       <ConfirmDialog
